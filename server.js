@@ -4252,12 +4252,14 @@ const etq = new Map();
 function limparEtiquetas(){ etq.forEach(e => e.remove()); etq.clear(); }
 function etiquetas(VP){
   const W = parte.clientWidth, H = parte.clientHeight;
-  for(const [id,e] of etq) if(!R.has(id)){ e.remove(); etq.delete(id); }
-  for(const r of R.values()){
+  for(const [id,e] of etq) if(id !== 'eu' && !R.has(id)){ e.remove(); etq.delete(id); }
+  const eu = { id:'eu', nick:usuario.nick, cargo:usuario.cargo || '', roupa, x:J.x, y:J.y, z:J.z };
+  for(const r of [eu, ...R.values()]){
     let e = etq.get(r.id);
     if(!e){ e = document.createElement('button'); e.type = 'button';
       if(r.cargo){ const t = document.createElement('i'); t.textContent = r.cargo; t.className = r.cargo === 'Dono' ? 'dn' : 'sd'; e.appendChild(t); }
-      e.appendChild(document.createTextNode(r.nick)); e.addEventListener('click', () => abrirPerfil(r.id)); $('#nomes').appendChild(e); etq.set(r.id, e); }
+      e.appendChild(document.createTextNode(r.nick));
+      if(r.id === 'eu') e.style.pointerEvents = 'none'; else e.addEventListener('click', () => abrirPerfil(r.id)); $('#nomes').appendChild(e); etq.set(r.id, e); }
     const x = r.x, y = r.y + (r.roupa.abobora ? 7 : 5.8), z = r.z;
     const cw = VP[3]*x + VP[7]*y + VP[11]*z + VP[15];
     if(cw < 1 || cw > 90){ e.style.display = 'none'; continue; }
