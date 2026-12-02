@@ -302,6 +302,9 @@ html,body{overscroll-behavior:none}
 #perfil .bt{flex:0 0 auto;height:42px;padding:0 12px;font-size:14px}
 #nomes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #nomes button{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px 10px;font:inherit;font-size:14px;color:#fff;background:rgba(24,26,32,.6);cursor:pointer;white-space:nowrap}
+#nomes button{text-align:center}
+#nomes button i{display:block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px}
+#nomes button i.dn{color:#ffd54a}#nomes button i.sd{color:#b79cff}
 #statusOn{position:absolute;z-index:3;top:calc(24px + env(safe-area-inset-top));left:72px;padding:5px 10px;border-radius:10px;font-size:13px;color:#fff;background:rgba(24,26,32,.5);pointer-events:none}
 #vizinho .l3{margin-top:14px}
 #notif{position:absolute;z-index:30;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;padding:14px;border-radius:20px;background:rgba(24,26,32,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:12px}
@@ -4179,7 +4182,7 @@ function conectar(){
   };
 }
 function desconectar(){ const w = ws; ws = null; if(w){ try{ w.close(); }catch(e){} } R.clear(); limparEtiquetas(); mostrar('#vizinho', false); alvoPerfil = null; }
-const novoRemoto = j => R.set(j.id, { id:j.id, nick:j.nick, dono:!!j.cargo, roupa:Object.assign(padrao(), j.roupa), x:j.x, y:j.y, z:j.z, yaw:j.yaw, amp:0, vy:0, ax:j.x, ay:j.y, az:j.z, ayaw:j.yaw, aamp:0, pw:{ w:0, j:0, t:0 } });
+const novoRemoto = j => R.set(j.id, { id:j.id, nick:j.nick, dono:!!j.cargo, cargo:j.cargo || '', roupa:Object.assign(padrao(), j.roupa), x:j.x, y:j.y, z:j.z, yaw:j.yaw, amp:0, vy:0, ax:j.x, ay:j.y, az:j.z, ayaw:j.yaw, aamp:0, pw:{ w:0, j:0, t:0 } });
 const fotoDe = r => { iniciar3d(); return miniatura({ giro:.35, meio:1.3, altura:4.2, largura:3.4, cima:.05 }, {...r, espada:false}); };
 function receber(m){
   if(m.t === 'lista'){ R.clear(); m.jogadores.forEach(novoRemoto); statusOnline(); }
@@ -4252,7 +4255,9 @@ function etiquetas(VP){
   for(const [id,e] of etq) if(!R.has(id)){ e.remove(); etq.delete(id); }
   for(const r of R.values()){
     let e = etq.get(r.id);
-    if(!e){ e = document.createElement('button'); e.type = 'button'; e.textContent = r.nick; e.addEventListener('click', () => abrirPerfil(r.id)); $('#nomes').appendChild(e); etq.set(r.id, e); }
+    if(!e){ e = document.createElement('button'); e.type = 'button';
+      if(r.cargo){ const t = document.createElement('i'); t.textContent = r.cargo; t.className = r.cargo === 'Dono' ? 'dn' : 'sd'; e.appendChild(t); }
+      e.appendChild(document.createTextNode(r.nick)); e.addEventListener('click', () => abrirPerfil(r.id)); $('#nomes').appendChild(e); etq.set(r.id, e); }
     const x = r.x, y = r.y + (r.roupa.abobora ? 7 : 5.8), z = r.z;
     const cw = VP[3]*x + VP[7]*y + VP[11]*z + VP[15];
     if(cw < 1 || cw > 90){ e.style.display = 'none'; continue; }
